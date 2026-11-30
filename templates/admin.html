@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCity 360 | Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-body">
+
+<div class="admin-container">
+    <header class="admin-header">
+        <div>
+            <p class="eyebrow">SMARTCITY 360</p>
+            <h1>Data Management Panel</h1>
+            <p class="muted">Manage sample city records.</p>
+        </div>
+        <a href="/" class="primary-btn link-button">← Back to Dashboard</a>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+            <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="panel">
+        <h2>Select Data Module</h2>
+        <div class="module-tabs">
+            {% for key, item in modules.items() %}
+            <a class="module-tab {% if module == key %}selected{% endif %}"
+               href="{{ url_for('admin', module=key) }}">
+                {{ item.title }}
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Add {{ config.title }} Record</h2>
+
+        <form method="POST" action="{{ url_for('add_record') }}" class="admin-form">
+            <input type="hidden" name="module" value="{{ module }}">
+
+            <div>
+                <label>Area</label>
+                <select name="area_id" required>
+                    <option value="">Choose an area</option>
+                    {% for area in areas %}
+                    <option value="{{ area.id }}">{{ area.area_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            {% for field in config.fields %}
+            <div>
+                <label>{{ field[1] }}</label>
+                <input type="{{ field[2] }}" name="{{ field[0] }}"
+                       {% if field[2] == "number" %}step="any" min="0"{% endif %}
+                       required>
+            </div>
+            {% endfor %}
+
+            <button class="primary-btn" type="submit">Add Record</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="table-title-row">
+            <div>
+                <h2>{{ config.title }} Records</h2>
+                <p class="muted">Showing up to 200 most recent records.</p>
+            </div>
+            <a class="light-btn link-button"
+               href="{{ url_for('export_csv', module=module) }}">
+                Download CSV
+            </a>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        {% for column in config.columns %}
+                        <th>{{ column.replace("_", " ").title() }}</th>
+                        {% endfor %}
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for record in records %}
+                    <tr>
+                        {% for column in config.columns %}
+                        <td>{{ record[column] }}</td>
+                        {% endfor %}
+                        <td class="action-cell">
+                            <details>
+                                <summary>Edit</summary>
+                                <form method="POST"
+                                      action="{{ url_for('update_record', module=module, record_id=record['id']) }}"
+                                      class="edit-form">
+
+                                    <label>Area</label>
+                                    <select name="area_id" required>
+                                        {% for area in areas %}
+                                        <option value="{{ area.id }}"
+                                            {% if area.area_name == record['area_name'] %}selected{% endif %}>
+                                            {{ area.area_name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+
+                                    {% for field in config.fields %}
+                                    <label>{{ field[1] }}</label>
+                                    <input type="{{ field[2] }}"
+                                           name="{{ field[0] }}"
+                                           value="{{ record[field[0]] }}"
+                                           {% if field[2] == "number" %}step="any" min="0"{% endif %}
+                                           required>
+                                    {% endfor %}
+
+                                    <button type="submit" class="primary-btn">Save Changes</button>
+                                </form>
+                            </details>
+
+                            <form method="POST"
+                                  action="{{ url_for('delete_record', module=module, record_id=record['id']) }}"
+                                  onsubmit="return confirm('Delete this record?');">
+                                <button class="delete-btn" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="{{ config.columns|length + 1 }}">
+                            No records found.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>SmartCity 360 · Admin Data Management</footer>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCity 360 | Pune Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">🌆 SmartCity <span>360</span></div>
+        <p class="sidebar-label">MAIN MENU</p>
+        <a class="nav-link active" href="/">▦ Dashboard</a>
+        <a class="nav-link" href="#traffic">🚦 Traffic</a>
+        <a class="nav-link" href="#pollution">🌫 Pollution</a>
+        <a class="nav-link" href="#utilities">⚡ Utilities</a>
+        <a class="nav-link" href="#waste">♻ Waste</a>
+        <a class="nav-link" href="#city-map">📍 City Map</a>
+
+        <p class="sidebar-label">MANAGEMENT</p>
+        <a class="nav-link" href="/admin">⚙ Admin Panel</a>
+        <a class="nav-link" href="/export/pdf">📄 Download PDF</a>
+
+        <div class="sidebar-bottom">
+            <div class="status-dot"></div>
+            <span>Demo data environment</span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">SMART CITY INTELLIGENCE PLATFORM</p>
+                <h1>City Overview</h1>
+                <p class="muted">Monitor and understand Pune city indicators.</p>
+            </div>
+            <div class="city-chip">📍 Pune, Maharashtra</div>
+        </header>
+
+        <section class="notice">
+            <strong>Demo project:</strong>
+            Dashboard figures are simulated sample data, not live government
+            or sensor readings.
+        </section>
+
+        <section class="filter-panel">
+            <div>
+                <label for="areaFilter">Select Area</label>
+                <select id="areaFilter">
+                    <option value="">All Areas</option>
+                    {% for area in areas %}
+                    <option value="{{ area.id }}">{{ area.area_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="startDate">Start Date</label>
+                <input type="date" id="startDate">
+            </div>
+
+            <div>
+                <label for="endDate">End Date</label>
+                <input type="date" id="endDate">
+            </div>
+
+            <button id="applyFilters" class="primary-btn">Apply Filters</button>
+            <button id="resetFilters" class="light-btn">Reset</button>
+        </section>
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <div class="stat-icon blue">🚗</div>
+                <p>Total Vehicles</p>
+                <h2 id="vehicles">0</h2>
+                <small>Recorded vehicle count</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon red">⚠️</div>
+                <p>Reported Accidents</p>
+                <h2 id="accidents">0</h2>
+                <small>Recorded accident count</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon orange">🌫</div>
+                <p>Average AQI</p>
+                <h2 id="aqi">0</h2>
+                <small>Air quality indicator</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon purple">⚡</div>
+                <p>Electricity</p>
+                <h2 id="electricity">0</h2>
+                <small>kWh consumption</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon cyan">💧</div>
+                <p>Water Usage</p>
+                <h2 id="water">0</h2>
+                <small>Litres consumed</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon green">♻</div>
+                <p>Recycling Rate</p>
+                <h2 id="recycling">0%</h2>
+                <small>Recycled share of waste</small>
+            </article>
+        </section>
+
+        <section class="section-heading" id="traffic">
+            <div>
+                <p class="eyebrow">CITY PERFORMANCE</p>
+                <h2>Analytics Dashboard</h2>
+            </div>
+        </section>
+
+        <section class="chart-grid">
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Traffic by Area</h3>
+                        <p class="muted">Recorded vehicle counts</p>
+                    </div>
+                    <span class="panel-icon">🚦</span>
+                </div>
+                <canvas id="trafficChart"></canvas>
+            </article>
+
+            <article class="panel" id="pollution">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Pollution Trend</h3>
+                        <p class="muted">Average AQI by date</p>
+                    </div>
+                    <span class="panel-icon">🌫</span>
+                </div>
+                <canvas id="pollutionChart"></canvas>
+            </article>
+
+            <article class="panel" id="utilities">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Electricity by Area</h3>
+                        <p class="muted">Consumption in kWh</p>
+                    </div>
+                    <span class="panel-icon">⚡</span>
+                </div>
+                <canvas id="energyChart"></canvas>
+            </article>
+
+            <article class="panel" id="waste">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Waste Management</h3>
+                        <p class="muted">Total and recycled waste in kg</p>
+                    </div>
+                    <span class="panel-icon">♻</span>
+                </div>
+                <canvas id="wasteChart"></canvas>
+            </article>
+        </section>
+
+        <section class="panel map-panel" id="city-map">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">GEOGRAPHICAL VIEW</p>
+                    <h2>Pune City Area Map</h2>
+                    <p class="muted">Sample locations used in this project.</p>
+                </div>
+            </div>
+            <div id="cityMap"></div>
+        </section>
+
+        <footer>
+            SmartCity 360 · Academic Database Visualization Project · Pune
+        </footer>
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
